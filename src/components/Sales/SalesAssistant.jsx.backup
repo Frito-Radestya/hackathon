@@ -1,0 +1,245 @@
+import React, { useState } from 'react';
+import { TrendingUp, Lightbulb, Target, BarChart3, AlertCircle, CheckCircle } from 'lucide-react';
+
+const SalesAssistant = () => {
+  const [selectedPeriod, setSelectedPeriod] = useState('week');
+
+  const salesData = {
+    week: {
+      total: 8750000,
+      growth: 12.5,
+      topProducts: [
+        { name: 'Mie Instan Indomie', sales: 150, revenue: 375000 },
+        { name: 'Roti Tawar', sales: 45, revenue: 540000 },
+        { name: 'Susu UHT', sales: 30, revenue: 180000 }
+      ]
+    },
+    month: {
+      total: 35000000,
+      growth: 8.3,
+      topProducts: [
+        { name: 'Mie Instan Indomie', sales: 600, revenue: 1500000 },
+        { name: 'Roti Tawar', sales: 180, revenue: 2160000 },
+        { name: 'Susu UHT', sales: 120, revenue: 720000 }
+      ]
+    }
+  };
+
+  const recommendations = [
+    {
+      type: 'increase_stock',
+      title: 'Tingkatkan Stok Mie Instan',
+      description: 'Penjualan meningkat 25% minggu ini. Pertimbangkan menambah stok.',
+      priority: 'high',
+      impact: 'Potensi peningkatan pendapatan Rp 500,000'
+    },
+    {
+      type: 'promotion',
+      title: 'Promosi Produk Susu UHT',
+      description: 'Stok menumpuk, coba buat paket bundling dengan roti.',
+      priority: 'medium',
+      impact: 'Mengurangi stok lama dan meningkatkan penjualan'
+    },
+    {
+      type: 'pricing',
+      title: 'Review Harga Roti Tawar',
+      description: 'Harga kompetitif, pertimbangkan menaikkan margin 5%.',
+      priority: 'low',
+      impact: 'Potensi peningkatan margin Rp 100,000/bulan'
+    }
+  ];
+
+  const marketInsights = [
+    {
+      category: 'Makanan Instan',
+      trend: 'up',
+      insight: 'Permintaan meningkat 15% karena cuaca hujan',
+      suggestion: 'Siapkan stok lebih banyak untuk mie instan dan kopi'
+    },
+    {
+      category: 'Produk Segar',
+      trend: 'down',
+      insight: 'Penjualan roti menurun 8% karena musim',
+      suggestion: 'Fokus pada produk pengganti atau variasi menu'
+    }
+  ];
+
+  const currentData = salesData[selectedPeriod];
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-gray-900">Asisten Penjualan</h2>
+        <div className="flex space-x-2">
+          <button
+            onClick={() => setSelectedPeriod('week')}
+            className={`px-4 py-2 rounded-md text-sm font-medium ${
+              selectedPeriod === 'week'
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Minggu Ini
+          </button>
+          <button
+            onClick={() => setSelectedPeriod('month')}
+            className={`px-4 py-2 rounded-md text-sm font-medium ${
+              selectedPeriod === 'month'
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Bulan Ini
+          </button>
+        </div>
+      </div>
+
+      {/* Sales Overview */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <TrendingUp className="h-8 w-8 text-green-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-500">Total Penjualan</p>
+              <p className="text-2xl font-semibold text-gray-900">
+                Rp {currentData.total.toLocaleString()}
+              </p>
+              <p className="text-sm text-green-600">+{currentData.growth}% dari periode sebelumnya</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <Target className="h-8 w-8 text-blue-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-500">Target Penjualan</p>
+              <p className="text-2xl font-semibold text-gray-900">
+                Rp {(currentData.total * 1.2).toLocaleString()}
+              </p>
+              <p className="text-sm text-gray-500">Target bulanan</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <BarChart3 className="h-8 w-8 text-purple-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-500">Produk Terlaris</p>
+              <p className="text-2xl font-semibold text-gray-900">
+                {currentData.topProducts[0].name}
+              </p>
+              <p className="text-sm text-gray-500">{currentData.topProducts[0].sales} unit terjual</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recommendations */}
+      <div className="bg-white rounded-lg shadow">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h3 className="text-lg font-medium text-gray-900 flex items-center">
+            <Lightbulb className="h-5 w-5 text-yellow-500 mr-2" />
+            Rekomendasi Cerdas
+          </h3>
+        </div>
+        <div className="p-6">
+          <div className="space-y-4">
+            {recommendations.map((rec, index) => (
+              <div key={index} className="border border-gray-200 rounded-lg p-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center mb-2">
+                      <h4 className="font-medium text-gray-900">{rec.title}</h4>
+                      <span className={`ml-2 px-2 py-1 text-xs rounded-full ${
+                        rec.priority === 'high' 
+                          ? 'bg-red-100 text-red-800'
+                          : rec.priority === 'medium'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-green-100 text-green-800'
+                      }`}>
+                        {rec.priority === 'high' ? 'Tinggi' : rec.priority === 'medium' ? 'Sedang' : 'Rendah'}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-2">{rec.description}</p>
+                    <p className="text-sm text-blue-600 font-medium">{rec.impact}</p>
+                  </div>
+                  <button className="ml-4 bg-blue-600 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-700">
+                    Terapkan
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Top Products */}
+      <div className="bg-white rounded-lg shadow">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h3 className="text-lg font-medium text-gray-900">Produk Terlaris</h3>
+        </div>
+        <div className="p-6">
+          <div className="space-y-4">
+            {currentData.topProducts.map((product, index) => (
+              <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <div className="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                      <span className="text-blue-600 font-semibold">#{index + 1}</span>
+                    </div>
+                  </div>
+                  <div className="ml-4">
+                    <p className="font-medium text-gray-900">{product.name}</p>
+                    <p className="text-sm text-gray-500">{product.sales} unit terjual</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-gray-900">Rp {product.revenue.toLocaleString()}</p>
+                  <p className="text-sm text-gray-500">Pendapatan</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Market Insights */}
+      <div className="bg-white rounded-lg shadow">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h3 className="text-lg font-medium text-gray-900">Insight Pasar</h3>
+        </div>
+        <div className="p-6">
+          <div className="space-y-4">
+            {marketInsights.map((insight, index) => (
+              <div key={index} className="border-l-4 border-blue-500 pl-4">
+                <div className="flex items-center mb-2">
+                  <h4 className="font-medium text-gray-900">{insight.category}</h4>
+                  <span className={`ml-2 px-2 py-1 text-xs rounded-full ${
+                    insight.trend === 'up' 
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-red-100 text-red-800'
+                  }`}>
+                    {insight.trend === 'up' ? 'Naik' : 'Turun'}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-600 mb-2">{insight.insight}</p>
+                <p className="text-sm text-blue-600 font-medium">{insight.suggestion}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SalesAssistant;

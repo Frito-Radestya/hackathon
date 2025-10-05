@@ -1,0 +1,398 @@
+import React, { useState } from 'react';
+import { Package, AlertTriangle, CheckCircle, TrendingDown, Plus, Minus, Edit } from 'lucide-react';
+
+const StockManagement = () => {
+  const [stockItems, setStockItems] = useState([
+    {
+      id: 1,
+      name: 'Mie Instan Indomie',
+      currentStock: 50,
+      minStock: 20,
+      maxStock: 100,
+      lastRestock: '2024-01-15',
+      salesRate: 15, // per day
+      predictedDepletion: '2024-01-18',
+      status: 'good'
+    },
+    {
+      id: 2,
+      name: 'Roti Tawar Sari Roti',
+      currentStock: 5,
+      minStock: 10,
+      maxStock: 50,
+      lastRestock: '2024-01-10',
+      salesRate: 8,
+      predictedDepletion: '2024-01-16',
+      status: 'low'
+    },
+    {
+      id: 3,
+      name: 'Susu UHT Ultra',
+      currentStock: 25,
+      minStock: 15,
+      maxStock: 60,
+      lastRestock: '2024-01-12',
+      salesRate: 5,
+      predictedDepletion: '2024-01-20',
+      status: 'good'
+    }
+  ]);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'low': return 'text-red-600 bg-red-100';
+      case 'critical': return 'text-red-800 bg-red-200';
+      case 'good': return 'text-green-600 bg-green-100';
+      default: return 'text-gray-600 bg-gray-100';
+    }
+  };
+
+  const getStatusText = (status) => {
+    switch (status) {
+      case 'low': return 'Stok Menipis';
+      case 'critical': return 'Stok Kritis';
+      case 'good': return 'Stok Normal';
+      default: return 'Unknown';
+    }
+  };
+
+  const updateStock = (id, newStock) => {
+    setStockItems(items => 
+      items.map(item => {
+        if (item.id === id) {
+          const updatedItem = { ...item, currentStock: newStock };
+          // Update status based on new stock
+          if (newStock <= item.minStock * 0.5) {
+            updatedItem.status = 'critical';
+          } else if (newStock <= item.minStock) {
+            updatedItem.status = 'low';
+          } else {
+            updatedItem.status = 'good';
+          }
+          return updatedItem;
+        }
+        return item;
+      })
+    );
+  };
+
+  const lowStockItems = stockItems.filter(item => item.status === 'low' || item.status === 'critical');
+  const totalValue = stockItems.reduce((sum, item) => sum + (item.currentStock * 1000), 0); // Assuming average price
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-gray-900">Manajemen Stok</h2>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-md flex items-center hover:bg-blue-700"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Tambah Produk
+        </button>
+      </div>
+
+      {/* Stock Overview */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <Package className="h-8 w-8 text-blue-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-500">Total Produk</p>
+              <p className="text-2xl font-semibold text-gray-900">{stockItems.length}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <AlertTriangle className="h-8 w-8 text-red-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-500">Stok Menipis</p>
+              <p className="text-2xl font-semibold text-gray-900">{lowStockItems.length}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <TrendingDown className="h-8 w-8 text-yellow-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-500">Nilai Stok</p>
+              <p className="text-2xl font-semibold text-gray-900">Rp {totalValue.toLocaleString()}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <CheckCircle className="h-8 w-8 text-green-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-500">Stok Normal</p>
+              <p className="text-2xl font-semibold text-gray-900">
+                {stockItems.filter(item => item.status === 'good').length}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Low Stock Alerts */}
+      {lowStockItems.length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex items-center mb-2">
+            <AlertTriangle className="h-5 w-5 text-red-600 mr-2" />
+            <h3 className="text-lg font-medium text-red-800">Peringatan Stok Menipis</h3>
+          </div>
+          <div className="space-y-2">
+            {lowStockItems.map(item => (
+              <div key={item.id} className="flex items-center justify-between">
+                <span className="text-red-700">{item.name} - {item.currentStock} unit tersisa</span>
+                <button className="text-red-600 hover:text-red-800 text-sm font-medium">
+                  Restock Sekarang
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Stock Items Table */}
+      <div className="bg-white rounded-lg shadow">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h3 className="text-lg font-medium text-gray-900">Daftar Stok Produk</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Produk
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Stok Saat Ini
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Prediksi Habis
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Aksi
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {stockItems.map(item => (
+                <tr key={item.id}>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div>
+                      <div className="text-sm font-medium text-gray-900">{item.name}</div>
+                      <div className="text-sm text-gray-500">Min: {item.minStock} | Max: {item.maxStock}</div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <span className="text-sm font-medium text-gray-900">{item.currentStock}</span>
+                      <div className="ml-2 flex space-x-1">
+                        <button
+                          onClick={() => updateStock(item.id, item.currentStock - 1)}
+                          className="text-gray-400 hover:text-gray-600"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => updateStock(item.id, item.currentStock + 1)}
+                          className="text-gray-400 hover:text-gray-600"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(item.status)}`}>
+                      {getStatusText(item.status)}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {item.predictedDepletion}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button
+                      onClick={() => setEditingItem(item)}
+                      className="text-blue-600 hover:text-blue-900 mr-3"
+                    >
+                      <Edit className="h-4 w-4" />
+                    </button>
+                    <button className="text-green-600 hover:text-green-900">
+                      Restock
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Stock Predictions */}
+      <div className="bg-white rounded-lg shadow">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h3 className="text-lg font-medium text-gray-900">Prediksi Stok</h3>
+        </div>
+        <div className="p-6">
+          <div className="space-y-4">
+            {stockItems.map(item => (
+              <div key={item.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div>
+                  <h4 className="font-medium text-gray-900">{item.name}</h4>
+                  <p className="text-sm text-gray-600">
+                    Laju penjualan: {item.salesRate} unit/hari
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-medium text-gray-900">
+                    Akan habis: {item.predictedDepletion}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {Math.ceil((new Date(item.predictedDepletion) - new Date()) / (1000 * 60 * 60 * 24))} hari lagi
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Add Product Modal */}
+      {showAddModal && (
+        <AddProductModal onClose={() => setShowAddModal(false)} />
+      )}
+    </div>
+  );
+};
+
+const AddProductModal = ({ onClose }) => {
+  const [formData, setFormData] = useState({
+    name: '',
+    minStock: '',
+    maxStock: '',
+    currentStock: '',
+    salesRate: ''
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // TODO: Add product to stock
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+        <h3 className="text-lg font-semibold mb-4">Tambah Produk ke Stok</h3>
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Nama Produk
+            </label>
+            <input
+              type="text"
+              value={formData.name}
+              onChange={(e) => setFormData({...formData, name: e.target.value})}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Stok Minimum
+              </label>
+              <input
+                type="number"
+                value={formData.minStock}
+                onChange={(e) => setFormData({...formData, minStock: e.target.value})}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Stok Maksimum
+              </label>
+              <input
+                type="number"
+                value={formData.maxStock}
+                onChange={(e) => setFormData({...formData, maxStock: e.target.value})}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Stok Saat Ini
+              </label>
+              <input
+                type="number"
+                value={formData.currentStock}
+                onChange={(e) => setFormData({...formData, currentStock: e.target.value})}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Laju Penjualan (unit/hari)
+              </label>
+              <input
+                type="number"
+                value={formData.salesRate}
+                onChange={(e) => setFormData({...formData, salesRate: e.target.value})}
+                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+            >
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default StockManagement;
